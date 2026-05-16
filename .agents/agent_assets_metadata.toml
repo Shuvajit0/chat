@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "40YFtg_C-Vkr4qwBxRuxK"
+uri = "file://MIGRATION_NOTES.md"
+type = "text"
+title = "ChatHub Migration Notes"
