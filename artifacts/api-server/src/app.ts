@@ -3,6 +3,7 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import pinoHttp from "pino-http";
 import { authMiddleware } from "./middlewares/authMiddleware";
+import { rateLimitMiddleware } from "./middlewares/rateLimitMiddleware";
 import router from "./routes";
 import { logger } from "./lib/logger";
 
@@ -29,10 +30,22 @@ app.use(
 );
 app.use(cors({ credentials: true, origin: true }));
 app.use(cookieParser());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: "10mb" }));
+app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 app.use(authMiddleware);
+app.use(rateLimitMiddleware);
 
 app.use("/api", router);
+
+// Global error handler
+app.use((err: any, req: any, res: any, next: any) => {
+  logger.error(err, "Unhandled error");
+  if (!res.headersSent) {
+    res.status(500).json({
+      error: "Internal server error",
+      requestId: req.id,
+    });
+  }
+});
 
 export default app;
